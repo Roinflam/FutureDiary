@@ -196,6 +196,7 @@ death.attack.pain_sharing.player=%1$s and %2$s died during the battle due to the
 death.attack.dead_end=%1$s failed to change the fate of future death
 death.attack.dead_end.player=%1$s and %2$s died during the battle because the DEAD END time had expired.
 
+message.futurediary.failUse=Change failed, cooling time is %d minute!
 message.futurediary.updateEvent=Your future has changed.
 message.futurediary.nowEvent=Your future will look like this:
 message.futurediary.notEvent=There won¡¯t be any special events in your future.

@@ -196,6 +196,7 @@ death.attack.pain_sharing.player=%1$s与%2$s在战斗中因传递痛苦而死
 death.attack.dead_end=%1$s未能改变未来死亡的命运
 death.attack.dead_end.player=%1$s与%2$s在战斗中因DEAD END时间已到而死亡
 
+message.futurediary.failUse=改变失败，冷却时间为 %d 分钟！
 message.futurediary.updateEvent=你的未来发生了改变。
 message.futurediary.nowEvent=你接下来的未来将会如此：
 message.futurediary.notEvent=你接下来的未来没有任何特殊事件哦

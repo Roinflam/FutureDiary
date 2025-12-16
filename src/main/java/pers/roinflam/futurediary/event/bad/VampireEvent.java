@@ -14,7 +14,7 @@ import pers.roinflam.futurediary.utils.util.EntityLivingUtil;
 
 import javax.annotation.Nonnull;
 
-//Ñª×å
+//è¡€æ—
 public class VampireEvent extends FutureEvent {
 
     @SubscribeEvent

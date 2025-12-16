@@ -16,7 +16,7 @@ import static pers.roinflam.futurediary.event.good.SpeedThoughtEvent.MobEffectSp
 import static pers.roinflam.futurediary.event.good.SpeedThoughtEvent.MobEffectSpeedReduction.SPEED_REDUCTION;
 
 
-//Ë¼Ğ÷¼ÓËÙ
+//æ€ç»ªåŠ é€Ÿ
 public class SpeedThoughtEvent extends FutureEvent {
 
     @SubscribeEvent

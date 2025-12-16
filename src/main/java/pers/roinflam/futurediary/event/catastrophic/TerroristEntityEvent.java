@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//ΏΦ²ΐΚµΜε
+//ζζ€–ε®δ½“
 public class TerroristEntityEvent extends FutureEvent {
 
     @SubscribeEvent

@@ -1,3 +1,5 @@
+// 文件:FutureEvent.java(重构版本)
+// 路径:src/main/java/pers/roinflam/futurediary/event/FutureEvent.java
 package pers.roinflam.futurediary.event;
 
 import net.minecraft.command.ICommandSender;
@@ -8,325 +10,479 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.PlayerList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.registries.IForgeRegistryEntry;
 import pers.roinflam.futurediary.config.ConfigLoader;
 import pers.roinflam.futurediary.data.FutureData;
-import pers.roinflam.futurediary.init.FutureDiaryEvents;
-import pers.roinflam.futurediary.utils.helper.task.SynchronizationTask;
+import pers.roinflam.futurediary.registry.FutureEventRegistry;
+import pers.roinflam.futurediary.utils.Reference;
 import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 未来事件基类
+ * 所有未来事件都应该继承此类
+ * 使用Forge Registry系统管理
+ */
 @Mod.EventBusSubscriber
-public abstract class FutureEvent {
+public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> {
+
+    /**
+     * 提醒冷却管理(线程安全)
+     */
     @Nonnull
-    public static HashMap<String, HashMap<String, Integer>> reminderCoolding = new HashMap<>();
+    private static final ConcurrentHashMap<UUID, ConcurrentHashMap<String, Integer>> REMINDER_COOLDOWN = new ConcurrentHashMap<>();
+
+    /**
+     * 当前世界的未来数据
+     */
     @Nullable
-    public static FutureData futureData = null;
+    private static FutureData futureData = null;
+
+    /**
+     * 当前存档名称
+     */
     @Nullable
-    public static String saveName = null;
-    public static int totalSecond = 0;
+    private static String saveName = null;
 
-    static {
-        new SynchronizationTask(20, 20) {
+    /**
+     * 总运行秒数
+     */
+    private static int totalSecond = 0;
 
-            @Override
-            public void run() {
-                for (String uuid : new ArrayList<>(reminderCoolding.keySet())) {
-                    HashMap<String, Integer> coolding = reminderCoolding.getOrDefault(uuid, new HashMap<>());
-                    for (String eventName : new ArrayList<>(coolding.keySet())) {
-                        coolding.put(eventName, coolding.get(eventName) - 1);
-                        if (coolding.get(eventName) <= 0) {
-                            coolding.remove(eventName);
-                        }
-                    }
-                    if (coolding.size() > 0) {
-                        reminderCoolding.put(uuid, coolding);
-                    } else {
-                        reminderCoolding.remove(uuid);
-                    }
-                }
-            }
+    /**
+     * 是否已初始化
+     */
+    private boolean initialized = false;
 
-        }.start();
-        new SynchronizationTask(20 * 60 * 15, 20 * 60 * 15) {
-
-            @Override
-            public void run() {
-                reminderCoolding.clear();
-            }
-
-        }.start();
+    /**
+     * 构造函数
+     * 子类必须提供事件名称来初始化注册名
+     */
+    protected FutureEvent() {
+        // 设置注册名
+        this.setRegistryName(new ResourceLocation(Reference.MOD_ID, getEventName()));
     }
 
-    public FutureEvent() {
-        if (!Arrays.asList(ConfigLoader.disableEvent).contains(getEventName())) {
-            MinecraftForge.EVENT_BUS.register(this);
-            FutureDiaryEvents.EVENTS.add(this);
-        }
+    /**
+     * 初始化系统
+     * 清空所有数据
+     */
+    public static void init() {
+        futureData = null;
+        saveName = null;
+        totalSecond = 0;
+        REMINDER_COOLDOWN.clear();
     }
 
+    /**
+     * 获取当前未来数据
+     */
+    @Nullable
+    public static FutureData getFutureData() {
+        return futureData;
+    }
+
+    /**
+     * 世界加载事件处理
+     */
     @SubscribeEvent
-    public static void onFutureWorldLoad(@Nonnull WorldEvent.Load evt) {
-        if (!evt.getWorld().isRemote) {
-            World world = evt.getWorld();
+    public static void onWorldLoad(@Nonnull WorldEvent.Load event) {
+        if (!event.getWorld().isRemote) {
+            World world = event.getWorld();
             if (futureData == null || saveName == null) {
                 futureData = new FutureData(world);
                 saveName = world.getSaveHandler().getWorldDirectory().getName();
                 totalSecond = futureData.getTotalSecond();
                 futureData.saveFutureData();
-                System.out.println("Successfully loaded FutureEvents are as follows");
-                for (FutureEvent futureEvent : FutureDiaryEvents.EVENTS) {
+
+                // 初始化所有注册的事件
+                System.out.println("Initializing Future Events:");
+                for (FutureEvent futureEvent : FutureEventRegistry.getRegistry().getValues()) {
+                    futureEvent.initialize();
                     System.out.println(" - " + futureEvent.getEventName());
                 }
             }
         }
     }
 
-    public static void updateEvent(boolean clear) {
-        List<FutureEvent> futureEventList = new ArrayList<>(FutureDiaryEvents.EVENTS);
-        Collections.shuffle(futureEventList);
-
-        NBTTagList badEvents = new NBTTagList();
-        NBTTagList catastrophicEvents = new NBTTagList();
-        NBTTagList goodEvents = new NBTTagList();
-
-        if (!clear) {
-            int badEventNumber = 0;
-            int catastrophicEventNumber = 0;
-            int goodEventNumber = 0;
-            for (FutureEvent futureEvent : futureEventList) {
-                if (futureEvent.isBadEvent() && badEventNumber < ConfigLoader.badEventLimit) {
-                    if (RandomUtil.percentageChance((ConfigLoader.badEventBaseProbability - ConfigLoader.badEventMultipleProbability * badEventNumber) * 100)) {
-                        badEvents.appendTag(new NBTTagString(futureEvent.getEventName()));
-                        badEventNumber++;
-                        continue;
-                    } else {
-                        badEventNumber = ConfigLoader.badEventLimit;
-                    }
-                }
-                if (futureEvent.isCatastrophicEvent() && catastrophicEventNumber < ConfigLoader.catastrophicEventLimit) {
-                    if (RandomUtil.percentageChance((ConfigLoader.catastrophicEventBaseProbability - ConfigLoader.catastrophicEventMultipleProbability * catastrophicEventNumber) * 100)) {
-                        catastrophicEvents.appendTag(new NBTTagString(futureEvent.getEventName()));
-                        catastrophicEventNumber++;
-                        continue;
-                    } else {
-                        catastrophicEventNumber = ConfigLoader.catastrophicEventLimit;
-                    }
-                }
-                if (futureEvent.isGoodEvent() && goodEventNumber < ConfigLoader.goodEventLimit) {
-                    if (RandomUtil.percentageChance((ConfigLoader.goodEventBaseProbability - ConfigLoader.goodEventMultipleProbability * goodEventNumber) * 100)) {
-                        goodEvents.appendTag(new NBTTagString(futureEvent.getEventName()));
-                        goodEventNumber++;
-                    } else {
-                        goodEventNumber = ConfigLoader.goodEventLimit;
-                    }
-                }
-            }
-        }
-        futureData.setBadEvents(badEvents);
-        futureData.setCatastrophicEvents(catastrophicEvents);
-        futureData.setGoodEvents(goodEvents);
-        futureData.saveFutureData();
-
-        MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
-        PlayerList playerList = server.getPlayerList();
-        for (EntityPlayerMP player : playerList.getPlayers()) {
-            ITextComponent textComponentTranslation = new TextComponentTranslation("message.futurediary.updateEvent");
-            textComponentTranslation.getStyle().setColor(TextFormatting.DARK_RED);
-            player.sendMessage(textComponentTranslation);
-        }
-    }
-
+    /**
+     * 世界Tick事件处理
+     */
     @SubscribeEvent
-    public static void onFutureWorldTick(@Nonnull TickEvent.WorldTickEvent evt) {
-        if (!evt.world.isRemote && evt.phase.equals(TickEvent.Phase.START)) {
-            World world = evt.world;
+    public static void onWorldTick(@Nonnull TickEvent.WorldTickEvent event) {
+        if (!event.world.isRemote && event.phase == TickEvent.Phase.START) {
+            World world = event.world;
+
+            // 每秒更新一次
             if (world.getTotalWorldTime() % 20 == 0) {
                 if (futureData.isFirst()) {
                     futureData.setFirst(false);
                     updateEvent(false);
                 }
                 futureData.setTotalSecond(++totalSecond);
+
+                // 更新冷却
+                updateCooldowns();
             }
+
+            // 自动更新事件
             if (world.getTotalWorldTime() % (ConfigLoader.updateSecond * 20L) == 0) {
                 updateEvent(false);
-            } else if (world.getTotalWorldTime() % 6000 == 0) {
+            }
+            // 定期保存数据
+            else if (world.getTotalWorldTime() % 6000 == 0) {
                 futureData.saveFutureData();
             }
         }
     }
 
+    /**
+     * 更新所有玩家的冷却时间
+     */
+    private static void updateCooldowns() {
+        Iterator<Map.Entry<UUID, ConcurrentHashMap<String, Integer>>> playerIter = REMINDER_COOLDOWN.entrySet().iterator();
+        while (playerIter.hasNext()) {
+            Map.Entry<UUID, ConcurrentHashMap<String, Integer>> playerEntry = playerIter.next();
+            ConcurrentHashMap<String, Integer> cooldowns = playerEntry.getValue();
+
+            Iterator<Map.Entry<String, Integer>> cooldownIter = cooldowns.entrySet().iterator();
+            while (cooldownIter.hasNext()) {
+                Map.Entry<String, Integer> cooldownEntry = cooldownIter.next();
+                int newValue = cooldownEntry.getValue() - 1;
+                if (newValue <= 0) {
+                    cooldownIter.remove();
+                } else {
+                    cooldownEntry.setValue(newValue);
+                }
+            }
+
+            if (cooldowns.isEmpty()) {
+                playerIter.remove();
+            }
+        }
+    }
+
+    /**
+     * 更新未来事件
+     *
+     * @param clear 是否清空所有事件
+     */
+    public static void updateEvent(boolean clear) {
+        List<FutureEvent> eventList = new ArrayList<>(FutureEventRegistry.getRegistry().getValues());
+        Collections.shuffle(eventList);
+
+        NBTTagList badEvents = new NBTTagList();
+        NBTTagList catastrophicEvents = new NBTTagList();
+        NBTTagList goodEvents = new NBTTagList();
+
+        if (!clear) {
+            generateEvents(eventList, badEvents, catastrophicEvents, goodEvents);
+        }
+
+        futureData.setBadEvents(badEvents);
+        futureData.setCatastrophicEvents(catastrophicEvents);
+        futureData.setGoodEvents(goodEvents);
+        futureData.saveFutureData();
+
+        // 通知所有玩家
+        notifyPlayers();
+    }
+
+    /**
+     * 生成事件列表
+     */
+    private static void generateEvents(@Nonnull List<FutureEvent> eventList,
+                                       @Nonnull NBTTagList badEvents,
+                                       @Nonnull NBTTagList catastrophicEvents,
+                                       @Nonnull NBTTagList goodEvents) {
+        int badCount = 0;
+        int catastrophicCount = 0;
+        int goodCount = 0;
+
+        for (FutureEvent event : eventList) {
+            if (event.isBadEvent() && badCount < ConfigLoader.badEventLimit) {
+                double probability = ConfigLoader.badEventBaseProbability -
+                        ConfigLoader.badEventMultipleProbability * badCount;
+                if (RandomUtil.percentageChance(probability * 100)) {
+                    badEvents.appendTag(new NBTTagString(event.getEventName()));
+                    badCount++;
+                } else {
+                    badCount = ConfigLoader.badEventLimit;
+                }
+            }
+
+            if (event.isCatastrophicEvent() && catastrophicCount < ConfigLoader.catastrophicEventLimit) {
+                double probability = ConfigLoader.catastrophicEventBaseProbability -
+                        ConfigLoader.catastrophicEventMultipleProbability * catastrophicCount;
+                if (RandomUtil.percentageChance(probability * 100)) {
+                    catastrophicEvents.appendTag(new NBTTagString(event.getEventName()));
+                    catastrophicCount++;
+                } else {
+                    catastrophicCount = ConfigLoader.catastrophicEventLimit;
+                }
+            }
+
+            if (event.isGoodEvent() && goodCount < ConfigLoader.goodEventLimit) {
+                double probability = ConfigLoader.goodEventBaseProbability -
+                        ConfigLoader.goodEventMultipleProbability * goodCount;
+                if (RandomUtil.percentageChance(probability * 100)) {
+                    goodEvents.appendTag(new NBTTagString(event.getEventName()));
+                    goodCount++;
+                } else {
+                    goodCount = ConfigLoader.goodEventLimit;
+                }
+            }
+        }
+    }
+
+    /**
+     * 通知所有玩家事件已更新
+     */
+    private static void notifyPlayers() {
+        MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+        if (server != null) {
+            PlayerList playerList = server.getPlayerList();
+            ITextComponent message = new TextComponentTranslation("message.futurediary.updateEvent");
+            message.getStyle().setColor(TextFormatting.DARK_RED);
+
+            for (EntityPlayerMP player : playerList.getPlayers()) {
+                player.sendMessage(message);
+            }
+        }
+    }
+
+    /**
+     * 显示当前激活的事件
+     */
     public static void show(@Nonnull ICommandSender sender) {
         boolean hasEvent = false;
-        NBTTagList badEvents = FutureEvent.futureData.getBadEvents();
-        NBTTagList catastrophicEvents = FutureEvent.futureData.getCatastrophicEvents();
-        NBTTagList goodEvents = FutureEvent.futureData.getGoodEvents();
-        for (int i = 0; i < badEvents.tagCount(); i++) {
-            if (!hasEvent) {
-                TextComponentTranslation textComponentString = new TextComponentTranslation("message.futurediary.nowEvent");
-                textComponentString.getStyle().setColor(TextFormatting.RED).setBold(true);
-                sender.sendMessage(textComponentString);
-                hasEvent = true;
-            }
-            String eventName = badEvents.getStringTagAt(i);
-            TextComponentTranslation name = new TextComponentTranslation("event.futurediary." + eventName);
-            name.getStyle().setColor(TextFormatting.RED);
-            TextComponentTranslation textComponentString = new TextComponentTranslation("message.futurediary.nameBad", name);
-            textComponentString.getStyle().setColor(TextFormatting.GRAY);
-            sender.sendMessage(textComponentString);
-            textComponentString = new TextComponentTranslation("event.futurediary." + eventName + ".introducetion");
-            textComponentString.getStyle().setColor(TextFormatting.RED);
-            sender.sendMessage(textComponentString);
-        }
-        for (int i = 0; i < catastrophicEvents.tagCount(); i++) {
-            if (!hasEvent) {
-                TextComponentTranslation textComponentString = new TextComponentTranslation("message.futurediary.nowEvent");
-                textComponentString.getStyle().setColor(TextFormatting.RED).setBold(true);
-                sender.sendMessage(textComponentString);
-                hasEvent = true;
-            }
-            String eventName = catastrophicEvents.getStringTagAt(i);
-            TextComponentTranslation name = new TextComponentTranslation("event.futurediary." + eventName);
-            name.getStyle().setColor(TextFormatting.DARK_RED);
-            TextComponentTranslation textComponentString = new TextComponentTranslation("message.futurediary.nameCatastrophic", name);
-            textComponentString.getStyle().setColor(TextFormatting.GRAY);
-            sender.sendMessage(textComponentString);
-            textComponentString = new TextComponentTranslation("event.futurediary." + eventName + ".introducetion");
-            textComponentString.getStyle().setColor(TextFormatting.DARK_RED);
-            sender.sendMessage(textComponentString);
-        }
-        for (int i = 0; i < goodEvents.tagCount(); i++) {
-            if (!hasEvent) {
-                TextComponentTranslation textComponentString = new TextComponentTranslation("message.futurediary.nowEvent");
-                textComponentString.getStyle().setColor(TextFormatting.RED).setBold(true);
-                sender.sendMessage(textComponentString);
-                hasEvent = true;
-            }
-            String eventName = goodEvents.getStringTagAt(i);
-            TextComponentTranslation name = new TextComponentTranslation("event.futurediary." + eventName);
-            name.getStyle().setColor(TextFormatting.GREEN);
-            TextComponentTranslation textComponentString = new TextComponentTranslation("message.futurediary.nameGood", name);
-            textComponentString.getStyle().setColor(TextFormatting.GRAY);
-            sender.sendMessage(textComponentString);
-            textComponentString = new TextComponentTranslation("event.futurediary." + eventName + ".introducetion");
-            textComponentString.getStyle().setColor(TextFormatting.GREEN);
-            sender.sendMessage(textComponentString);
-        }
+
+        // 显示坏事件
+        hasEvent |= showEventList(sender, futureData.getBadEvents(), TextFormatting.RED, "message.futurediary.nameBad");
+
+        // 显示灾难事件
+        hasEvent |= showEventList(sender, futureData.getCatastrophicEvents(), TextFormatting.DARK_RED, "message.futurediary.nameCatastrophic");
+
+        // 显示好事件
+        hasEvent |= showEventList(sender, futureData.getGoodEvents(), TextFormatting.GREEN, "message.futurediary.nameGood");
+
         if (!hasEvent) {
-            TextComponentTranslation textComponentString = new TextComponentTranslation("message.futurediary.notEvent");
-            textComponentString.getStyle().setColor(TextFormatting.DARK_RED).setBold(true);
-            sender.sendMessage(textComponentString);
+            TextComponentTranslation message = new TextComponentTranslation("message.futurediary.notEvent");
+            message.getStyle().setColor(TextFormatting.DARK_RED).setBold(true);
+            sender.sendMessage(message);
         }
     }
 
-    public static void init() {
-        futureData = null;
-        saveName = null;
-        totalSecond = 0;
+    /**
+     * 显示事件列表
+     */
+    private static boolean showEventList(@Nonnull ICommandSender sender,
+                                         @Nonnull NBTTagList eventList,
+                                         @Nonnull TextFormatting color,
+                                         @Nonnull String nameKey) {
+        if (eventList.tagCount() == 0) {
+            return false;
+        }
+
+        for (int i = 0; i < eventList.tagCount(); i++) {
+            String eventName = eventList.getStringTagAt(i);
+            FutureEvent event = FutureEventRegistry.getEventByName(eventName);
+
+            if (event != null) {
+                if (i == 0) {
+                    TextComponentTranslation header = new TextComponentTranslation("message.futurediary.nowEvent");
+                    header.getStyle().setColor(TextFormatting.RED).setBold(true);
+                    sender.sendMessage(header);
+                }
+
+                TextComponentTranslation name = new TextComponentTranslation("event.futurediary." + eventName);
+                name.getStyle().setColor(color);
+
+                TextComponentTranslation nameMessage = new TextComponentTranslation(nameKey, name);
+                nameMessage.getStyle().setColor(TextFormatting.GRAY);
+                sender.sendMessage(nameMessage);
+
+                TextComponentTranslation intro = new TextComponentTranslation(event.getEventIntroductionKey());
+                intro.getStyle().setColor(color);
+                sender.sendMessage(intro);
+            }
+        }
+
+        return true;
     }
 
+    /**
+     * 初始化事件
+     * 注册到事件总线
+     */
+    public final void initialize() {
+        if (!initialized && !Arrays.asList(ConfigLoader.disableEvent).contains(getEventName())) {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
+            initialized = true;
+        }
+    }
+
+    /**
+     * 是否为坏事件
+     */
     public abstract boolean isBadEvent();
 
+    // ========== 静态方法 ==========
+
+    /**
+     * 是否为好事件
+     */
     public abstract boolean isGoodEvent();
 
+    /**
+     * 是否为灾难事件
+     */
     public abstract boolean isCatastrophicEvent();
 
+    /**
+     * 获取事件名称
+     * 用于国际化和配置
+     */
+    @Nonnull
     public abstract String getEventName();
 
+    /**
+     * 获取事件介绍的本地化键
+     */
     @Nonnull
-    public String getEventIntroducetion() {
-        return getEventName() + ".introducetion";
+    public String getEventIntroductionKey() {
+        return "event.futurediary." + getEventName() + ".introducetion";
     }
 
+    /**
+     * 获取事件消息的本地化键
+     */
     @Nonnull
-    public String getEventMessage() {
-        return getEventName() + ".message";
+    public String getEventMessageKey() {
+        return "event.futurediary." + getEventName() + ".message";
     }
 
-    private void sendMessage(@Nonnull EntityLivingBase entityLivingBase) {
-        TextComponentTranslation textComponentString = new TextComponentTranslation("event.futurediary." + getEventMessage());
-        textComponentString.getStyle().setColor(TextFormatting.DARK_RED);
-        entityLivingBase.sendMessage(textComponentString);
+    /**
+     * 发送事件提醒消息
+     *
+     * @param entityLivingBase 接收消息的实体
+     */
+    public final void sendReminder(@Nonnull EntityLivingBase entityLivingBase) {
+        sendReminder(entityLivingBase, 1.0);
     }
 
-    public void sendReminder(EntityLivingBase entityLivingBase) {
-        sendReminder(entityLivingBase, 1);
-    }
+    /**
+     * 发送事件提醒消息(带冷却倍率)
+     *
+     * @param entityLivingBase   接收消息的实体
+     * @param cooldownMultiplier 冷却时间倍率
+     */
+    public final void sendReminder(@Nonnull EntityLivingBase entityLivingBase, double cooldownMultiplier) {
+        if (!(entityLivingBase instanceof EntityPlayer)) {
+            return;
+        }
 
-    public void sendReminder(EntityLivingBase entityLivingBase, double messageCoolding) {
-        if (entityLivingBase instanceof EntityPlayer) {
-            HashMap<String, Integer> coolding = reminderCoolding.getOrDefault(entityLivingBase.getUniqueID().toString(), new HashMap<>());
-            if (!coolding.containsKey(getEventName())) {
-                sendMessage(entityLivingBase);
-                coolding.put(getEventName(), (int) (ConfigLoader.sendReminderSecond * messageCoolding));
-                reminderCoolding.put(entityLivingBase.getUniqueID().toString(), coolding);
-            }
+        UUID uuid = entityLivingBase.getUniqueID();
+        ConcurrentHashMap<String, Integer> cooldowns = REMINDER_COOLDOWN.computeIfAbsent(uuid, k -> new ConcurrentHashMap<>());
+
+        if (!cooldowns.containsKey(getEventName())) {
+            // 发送消息
+            TextComponentTranslation message = new TextComponentTranslation(getEventMessageKey());
+            message.getStyle().setColor(TextFormatting.DARK_RED);
+            entityLivingBase.sendMessage(message);
+
+            // 设置冷却
+            int cooldownSeconds = (int) (ConfigLoader.sendReminderSecond * cooldownMultiplier);
+            cooldowns.put(getEventName(), cooldownSeconds);
         }
     }
 
-
-    public boolean isEnableWorld(@Nonnull World world) {
-        return !Arrays.asList(ConfigLoader.disableWorld).contains(String.valueOf(world.provider.getDimension()));
+    /**
+     * 检查世界是否启用此事件
+     *
+     * @param world 要检查的世界
+     * @return 是否启用
+     */
+    public final boolean isEnableWorld(@Nonnull World world) {
+        String dimensionId = String.valueOf(world.provider.getDimension());
+        return !Arrays.asList(ConfigLoader.disableWorld).contains(dimensionId);
     }
 
-    public boolean isEnableEvent(@Nonnull World world) {
+    /**
+     * 检查事件是否在当前世界启用
+     *
+     * @param world 要检查的世界
+     * @return 是否启用
+     */
+    public final boolean isEnableEvent(@Nonnull World world) {
+        // 检查是否被禁用
         if (Arrays.asList(ConfigLoader.disableEvent).contains(getEventName())) {
             return false;
         }
+
+        // 检查世界是否启用
         if (!isEnableWorld(world)) {
             return false;
         }
+
+        // 检查是否强制启用所有事件
         if (this.isBadEvent() && ConfigLoader.enableAllBadEvents) {
-            return isEnableWorld(world);
+            return true;
         }
         if (this.isCatastrophicEvent() && ConfigLoader.enableAllCatastrophicEvents) {
-            return isEnableWorld(world);
+            return true;
         }
         if (this.isGoodEvent() && ConfigLoader.enableAllGoodEvents) {
-            return isEnableWorld(world);
+            return true;
         }
-        if (this.isBadEvent()) {
-            NBTTagList badEvents = futureData.getBadEvents();
-            for (int i = 0; i < badEvents.tagCount(); i++) {
-                if (badEvents.getStringTagAt(i).equals(this.getEventName())) {
-                    return true;
-                }
+
+        // 检查是否在当前激活的事件列表中
+        if (futureData == null) {
+            return false;
+        }
+
+        NBTTagList eventList = getEventList();
+        for (int i = 0; i < eventList.tagCount(); i++) {
+            if (eventList.getStringTagAt(i).equals(getEventName())) {
+                return true;
             }
         }
-        if (this.isCatastrophicEvent()) {
-            NBTTagList catastrophicEvents = futureData.getCatastrophicEvents();
-            for (int i = 0; i < catastrophicEvents.tagCount(); i++) {
-                if (catastrophicEvents.getStringTagAt(i).equals(this.getEventName())) {
-                    return true;
-                }
-            }
-        }
-        if (this.isGoodEvent()) {
-            NBTTagList goodEvents = futureData.getGoodEvents();
-            for (int i = 0; i < goodEvents.tagCount(); i++) {
-                if (goodEvents.getStringTagAt(i).equals(this.getEventName())) {
-                    return true;
-                }
-            }
-        }
+
         return false;
+    }
+
+    /**
+     * 获取对应类型的事件列表
+     */
+    @Nonnull
+    private NBTTagList getEventList() {
+        if (isBadEvent()) {
+            return futureData.getBadEvents();
+        } else if (isCatastrophicEvent()) {
+            return futureData.getCatastrophicEvents();
+        } else if (isGoodEvent()) {
+            return futureData.getGoodEvents();
+        }
+        return new NBTTagList();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(futureData.isFirst(), futureData.getBadEvents(), futureData.getCatastrophicEvents(), futureData.getGoodEvents(), totalSecond);
+        return Objects.hash(getEventName());
     }
 
     @Override

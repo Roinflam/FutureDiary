@@ -14,7 +14,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
-//ºôÎü»ØÑª
+//å‘¼å¸å›è¡€
 public class PantEvent extends FutureEvent {
     private final List<String> battle = new ArrayList<>();
 

@@ -17,7 +17,7 @@ import pers.roinflam.futurediary.utils.util.EntityUtil;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-//ÎÁÒß
+//ç˜Ÿç–«
 public class EpidemicsEvent extends FutureEvent {
 
     @SubscribeEvent

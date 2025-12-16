@@ -11,7 +11,7 @@ import pers.roinflam.futurediary.utils.util.EntityUtil;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-//ʹ��ƽ̯
+//痛苦平摊
 public class PainSharingEvent extends FutureEvent {
     public static final DamageSource PAIN_SHARING = new DamageSource("pain_sharing").setDamageBypassesArmor();
 

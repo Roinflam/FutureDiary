@@ -16,11 +16,11 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 import javax.annotation.Nonnull;
 import java.util.Random;
 
-//±©À×
+//æƒŸæ¿˜
 public class ThunderstormEvent extends FutureEvent {
 
     @SubscribeEvent
-    public void onWorldTick(@Nonnull TickEvent.WorldTickEvent evt) {
+    public void onEventWorldTick(@Nonnull TickEvent.WorldTickEvent evt) {
         if (!evt.world.isRemote && evt.phase.equals(TickEvent.Phase.START)) {
             World world = evt.world;
             if (!this.isEnableEvent(world)) {

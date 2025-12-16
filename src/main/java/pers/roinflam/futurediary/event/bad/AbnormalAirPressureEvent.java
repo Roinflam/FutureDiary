@@ -14,7 +14,7 @@ import javax.annotation.Nonnull;
 
 import static pers.roinflam.futurediary.event.bad.AbnormalAirPressureEvent.MobEffectMovementSpeedReduced.MOVEMENT_SPEED_REDUCED;
 
-//ÆøÑ¹Òì³£
+//ï¿½ï¿½Ñ¹ï¿½ì³£
 public class AbnormalAirPressureEvent extends FutureEvent {
 
     @SubscribeEvent

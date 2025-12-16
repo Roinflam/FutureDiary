@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//±©»÷
+//æƒŸåƒ»
 public class CriticalStrikeEvent extends FutureEvent {
 
     @SubscribeEvent

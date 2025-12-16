@@ -8,7 +8,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//È¥Á¿»¯
+//å»é‡åŒ–
 public class DequantizationEvent extends FutureEvent {
 
     @SubscribeEvent

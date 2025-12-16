@@ -9,7 +9,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//çèÎÛ
+//ç·æ±¡
 public class DefileEvent extends FutureEvent {
 
     @SubscribeEvent

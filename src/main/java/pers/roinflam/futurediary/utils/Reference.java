@@ -1,10 +1,36 @@
+// 文件：Reference.java
+// 路径：src/main/java/pers/roinflam/futurediary/utils/Reference.java
 package pers.roinflam.futurediary.utils;
 
+/**
+ * 模组引用常量类
+ * 包含模组的基本信息和配置
+ */
 public class Reference {
 
+    /**
+     * 模组ID（必须小写，无空格）
+     */
     public static final String MOD_ID = "futurediary";
-    public static final String NAME = "FutureDiary";
+
+    /**
+     * 模组显示名称
+     */
+    public static final String NAME = "Future Diary";
+
+    /**
+     * 模组版本
+     */
+    public static final String VERSION = "1.0.3";
+
+    /**
+     * 客户端代理类路径
+     */
     public static final String CLIENT_PROXY_CLASS = "pers.roinflam.futurediary.proxy.ClientProxy";
+
+    /**
+     * 服务端代理类路径
+     */
     public static final String COMMON_PROXY_CLASS = "pers.roinflam.futurediary.proxy.CommonProxy";
 
 }

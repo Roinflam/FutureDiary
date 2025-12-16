@@ -8,7 +8,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//ÅÔÇÃ²à»÷
+//ï¿½ï¿½ï¿½Ã²ï¿½ï¿½
 public class DetailEvent extends FutureEvent {
 
     @SubscribeEvent

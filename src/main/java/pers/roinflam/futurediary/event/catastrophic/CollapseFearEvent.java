@@ -19,7 +19,7 @@ import pers.roinflam.futurediary.utils.helper.task.SynchronizationTask;
 import javax.annotation.Nonnull;
 import java.util.HashSet;
 
-//Ì®Ëõ¿Ö¾å
+//åç¼©ææƒ§
 public class CollapseFearEvent extends FutureEvent {
     private final HashSet<String> kickCoolding = new HashSet<>();
 

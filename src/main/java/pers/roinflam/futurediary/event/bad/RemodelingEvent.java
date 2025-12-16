@@ -11,7 +11,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//ÑªÈâÖØËÜ
+//è¡€è‚‰é‡å¡‘
 public class RemodelingEvent extends FutureEvent {
 
     @SubscribeEvent(priority = EventPriority.LOW)

@@ -15,7 +15,7 @@ import javax.annotation.Nonnull;
 
 import static pers.roinflam.futurediary.event.bad.TriggeringCrisisEvent.MobEffectMovementSpeedReduced.MOVEMENT_SPEED_REDUCED;
 
-//´¥·¢ĞÔÎ£´ù
+//è§¦å‘æ€§å±æ®†
 public class TriggeringCrisisEvent extends FutureEvent {
 
     @SubscribeEvent

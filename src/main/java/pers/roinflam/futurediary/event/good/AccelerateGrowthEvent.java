@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.utils.util.EntityUtil;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-//¼ÓËÙÉú³¤
+//åŠ é€Ÿç”Ÿé•¿
 public class AccelerateGrowthEvent extends FutureEvent {
 
     @SubscribeEvent

@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.utils.util.EntityUtil;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-//ÎÛÈ¾
+//æ±¡æŸ“
 public class PollutionEvent extends FutureEvent {
 
     @SubscribeEvent

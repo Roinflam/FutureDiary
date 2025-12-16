@@ -9,7 +9,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//光合作用
+//鍏夊悎浣滅敤
 public class PhotosynthesisEvent extends FutureEvent {
 
     @SubscribeEvent

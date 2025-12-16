@@ -16,7 +16,7 @@ import javax.annotation.Nonnull;
 
 import static pers.roinflam.futurediary.event.bad.MingdaoEvent.MobEffectAttackDamageBoost.ATTACK_DAMAGE_BOOST;
 
-//Ãûµ¶
+//ååˆ€
 public class MingdaoEvent extends FutureEvent {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

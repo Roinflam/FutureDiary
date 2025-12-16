@@ -16,7 +16,7 @@ import javax.annotation.Nonnull;
 
 import static pers.roinflam.futurediary.event.bad.AngryEvent.MobEffectMovementSpeedReduced.MOVEMENT_SPEED_REDUCED;
 
-//ÄÕÅ­
+//é½£èº‘
 public class AngryEvent extends FutureEvent {
 
     @SubscribeEvent

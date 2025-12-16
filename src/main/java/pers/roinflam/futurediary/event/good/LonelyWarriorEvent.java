@@ -12,7 +12,7 @@ import pers.roinflam.futurediary.utils.util.EntityUtil;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-//µÇ½¢Ğ¡×é
+//ç™»èˆ°å°ç»„
 public class LonelyWarriorEvent extends FutureEvent {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

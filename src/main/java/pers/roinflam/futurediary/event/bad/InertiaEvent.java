@@ -8,7 +8,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//²»Ë¼½øÈ¡
+//ä¸æ€è¿›å–
 public class InertiaEvent extends FutureEvent {
 
     @SubscribeEvent

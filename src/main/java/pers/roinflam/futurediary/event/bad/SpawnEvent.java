@@ -15,7 +15,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//²úÂÑ
+//äº§åµ
 public class SpawnEvent extends FutureEvent {
 
     public static void spawnChargedCreeper(@Nonnull World world, double x, double y, double z) {

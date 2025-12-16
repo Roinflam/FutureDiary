@@ -9,7 +9,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//��ͬ��ȱʧ
+//趋同性缺失
 public class LackConvergenceEvent extends FutureEvent {
 
     @SubscribeEvent

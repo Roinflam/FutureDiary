@@ -8,7 +8,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//ÔìÑªÕÏ°­
+//é€ è¡€éšœç¢
 public class HematopoieticDisordersEvent extends FutureEvent {
 
     @SubscribeEvent

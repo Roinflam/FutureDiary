@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.init.FutureDiaryPotion;
 
 import javax.annotation.Nonnull;
 
-//Ä¿¿ÕÒ»ÇÐ
+//ç›®ç©ºä¸€åˆ‡
 public class ArrogantEvent extends FutureEvent {
 
     @SubscribeEvent

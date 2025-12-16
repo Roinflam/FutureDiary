@@ -17,7 +17,7 @@ import javax.annotation.Nonnull;
 
 import static pers.roinflam.futurediary.event.bad.EmotionalEntityEvent.MobEffectAttackDamageBoost.ATTACK_DAMAGE_BOOST;
 
-//情绪实体
+//鎯呯华瀹炰綋
 public class EmotionalEntityEvent extends FutureEvent {
 
     @SubscribeEvent

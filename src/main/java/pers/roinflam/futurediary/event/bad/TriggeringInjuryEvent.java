@@ -14,7 +14,7 @@ import pers.roinflam.futurediary.utils.util.EntityUtil;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-//´¥·¢ĞÔËğÉË
+//è§¦å‘æ€§æŸä¼¤
 public class TriggeringInjuryEvent extends FutureEvent {
 
     @SubscribeEvent

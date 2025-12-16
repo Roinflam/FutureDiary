@@ -15,7 +15,7 @@ import javax.annotation.Nonnull;
 
 import static pers.roinflam.futurediary.event.good.AdrenalineEvent.MobEffectAdrenaline.ADRENALINE;
 
-//ÉöÉÏÏÙËØì­Éı
+//è‚¾ä¸Šè…ºç´ é£™å‡
 public class AdrenalineEvent extends FutureEvent {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

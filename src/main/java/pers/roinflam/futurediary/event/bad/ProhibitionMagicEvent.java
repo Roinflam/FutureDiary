@@ -9,7 +9,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//��ħ
+//쐐침
 public class ProhibitionMagicEvent extends FutureEvent {
 
     @SubscribeEvent

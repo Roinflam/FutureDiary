@@ -11,7 +11,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//ц╧тк
+//И°┴Х©░
 public class BadLuckEvent extends FutureEvent {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -8,7 +8,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//�Ⱑ
+//밟가
 public class LightEvent extends FutureEvent {
 
     @SubscribeEvent

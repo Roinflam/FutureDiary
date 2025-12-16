@@ -12,7 +12,7 @@ import pers.roinflam.futurediary.utils.helper.task.SynchronizationTask;
 
 import javax.annotation.Nonnull;
 
-//¸ĞÖªÁ÷ÊÅ
+//æ„ŸçŸ¥æµé€
 public class PerceivedLapseEvent extends FutureEvent {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//出其不意
+//鍑哄叾涓嶆剰
 public class RaidEvent extends FutureEvent {
 
     @SubscribeEvent

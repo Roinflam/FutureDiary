@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//רעʧ��
+//专注失调
 public class FocusOffsetEvent extends FutureEvent {
 
     @SubscribeEvent

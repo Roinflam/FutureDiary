@@ -11,7 +11,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//»û±ä¼Ó¾ç
+//ç•¸å˜åŠ å‰§
 public class CancerIntensifiesEvent extends FutureEvent {
 
     @SubscribeEvent

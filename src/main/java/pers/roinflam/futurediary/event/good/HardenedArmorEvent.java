@@ -18,7 +18,7 @@ import java.util.List;
 
 import static pers.roinflam.futurediary.event.good.HardenedArmorEvent.MobEffectHardenedArmor.HARDENED_ARMOR;
 
-//º¡¹Ç¶Æ²ã
+//æ»¿å˜Žå‚²è„¯
 public class HardenedArmorEvent extends FutureEvent {
     private final List<String> battle = new ArrayList<>();
 

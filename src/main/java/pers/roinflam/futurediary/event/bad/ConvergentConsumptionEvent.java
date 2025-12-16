@@ -16,7 +16,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-//Ç÷Í¬ĞÔÏûºÄ
+//è¶‹åŒæ€§æ¶ˆè€—
 public class ConvergentConsumptionEvent extends FutureEvent {
 
     @Nonnull

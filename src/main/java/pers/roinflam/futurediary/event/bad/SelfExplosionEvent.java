@@ -12,7 +12,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//后备隐藏能源
+//鍚庡闅愯棌鑳芥簮
 public class SelfExplosionEvent extends FutureEvent {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

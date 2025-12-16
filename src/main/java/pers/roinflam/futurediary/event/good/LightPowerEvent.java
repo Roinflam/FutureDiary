@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//Ê¥¹â´ÍÓèÎÒÁ¦Á¿
+//åœ£å…‰èµäºˆæˆ‘åŠ›é‡
 public class LightPowerEvent extends FutureEvent {
 
     @SubscribeEvent

@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//¼¬´Ì
+//æ†”æ£§
 public class ThornEvent extends FutureEvent {
 
     @SubscribeEvent

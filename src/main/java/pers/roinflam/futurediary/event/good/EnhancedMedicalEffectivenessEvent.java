@@ -9,7 +9,7 @@ import pers.roinflam.futurediary.event.FutureEvent;
 
 import javax.annotation.Nonnull;
 
-//ÃîÊÖ»Ø´º
+//å¦™æ‰‹å›æ˜¥
 public class EnhancedMedicalEffectivenessEvent extends FutureEvent {
 
     @SubscribeEvent

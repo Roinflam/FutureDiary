@@ -14,7 +14,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-//³ðºÞ
+//å–«ç®¡
 public class HatredEvent extends FutureEvent {
 
     @SubscribeEvent

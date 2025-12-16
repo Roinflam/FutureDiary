@@ -10,7 +10,7 @@ import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
 import javax.annotation.Nonnull;
 
-//¿ñÔê
+//ç‹‚èº
 public class ManiaEvent extends FutureEvent {
 
     @SubscribeEvent

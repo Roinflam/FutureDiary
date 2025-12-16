@@ -13,7 +13,7 @@ import javax.annotation.Nonnull;
 
 import static pers.roinflam.futurediary.event.good.LuckyDayEvent.MobEffectLuckBoost.LUCK_BOOST;
 
-//ĞÒÔËÈÕ
+//å¹¸è¿æ—¥
 public class LuckyDayEvent extends FutureEvent {
 
     @SubscribeEvent

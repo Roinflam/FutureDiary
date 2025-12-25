@@ -1,5 +1,5 @@
-// 文件:FutureEvent.java(重构版本)
-// 路径:src/main/java/pers/roinflam/futurediary/event/FutureEvent.java
+// 文件：FutureEvent.java
+// 路径：src/main/java/pers/roinflam/futurediary/event/FutureEvent.java
 package pers.roinflam.futurediary.event;
 
 import net.minecraft.command.ICommandSender;
@@ -24,6 +24,7 @@ import net.minecraftforge.registries.IForgeRegistryEntry;
 import pers.roinflam.futurediary.config.ConfigLoader;
 import pers.roinflam.futurediary.data.FutureData;
 import pers.roinflam.futurediary.registry.FutureEventRegistry;
+import pers.roinflam.futurediary.utils.LogUtil;
 import pers.roinflam.futurediary.utils.Reference;
 import pers.roinflam.futurediary.utils.java.random.RandomUtil;
 
@@ -86,6 +87,9 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
         saveName = null;
         totalSecond = 0;
         REMINDER_COOLDOWN.clear();
+
+        // 记录详细日志
+        LogUtil.debug("未来事件系统已重置");
     }
 
     /**
@@ -109,12 +113,21 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
                 totalSecond = futureData.getTotalSecond();
                 futureData.saveFutureData();
 
+                // 记录数据加载日志
+                LogUtil.logDataLoad(
+                        futureData.getBadEvents().tagCount(),
+                        futureData.getCatastrophicEvents().tagCount(),
+                        futureData.getGoodEvents().tagCount(),
+                        totalSecond
+                );
+
                 // 初始化所有注册的事件
-                System.out.println("Initializing Future Events:");
+                LogUtil.info("开始初始化未来事件系统...");
                 for (FutureEvent futureEvent : FutureEventRegistry.getRegistry().getValues()) {
                     futureEvent.initialize();
-                    System.out.println(" - " + futureEvent.getEventName());
+                    LogUtil.debug("已注册事件: " + futureEvent.getEventName());
                 }
+                LogUtil.info("未来事件系统初始化完成");
             }
         }
     }
@@ -131,6 +144,7 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
             if (world.getTotalWorldTime() % 20 == 0) {
                 if (futureData.isFirst()) {
                     futureData.setFirst(false);
+                    LogUtil.info("首次进入世界，生成初始事件...");
                     updateEvent(false);
                 }
                 futureData.setTotalSecond(++totalSecond);
@@ -141,11 +155,20 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
 
             // 自动更新事件
             if (world.getTotalWorldTime() % (ConfigLoader.updateSecond * 20L) == 0) {
+                LogUtil.info("定时更新未来事件...");
                 updateEvent(false);
             }
             // 定期保存数据
             else if (world.getTotalWorldTime() % 6000 == 0) {
                 futureData.saveFutureData();
+
+                // 记录数据保存日志
+                LogUtil.logDataSave(
+                        futureData.getBadEvents().tagCount(),
+                        futureData.getCatastrophicEvents().tagCount(),
+                        futureData.getGoodEvents().tagCount(),
+                        totalSecond
+                );
             }
         }
     }
@@ -190,13 +213,28 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
         NBTTagList goodEvents = new NBTTagList();
 
         if (!clear) {
+            LogUtil.debug("开始生成新事件...");
             generateEvents(eventList, badEvents, catastrophicEvents, goodEvents);
+        } else {
+            LogUtil.info("清空所有事件");
         }
 
         futureData.setBadEvents(badEvents);
         futureData.setCatastrophicEvents(catastrophicEvents);
         futureData.setGoodEvents(goodEvents);
         futureData.saveFutureData();
+
+        // 记录数据保存日志
+        LogUtil.logDataSave(
+                badEvents.tagCount(),
+                catastrophicEvents.tagCount(),
+                goodEvents.tagCount(),
+                totalSecond
+        );
+
+        // 记录生成的事件
+        LogUtil.info(String.format("事件更新完成 - 坏事件: %d, 灾难事件: %d, 好事件: %d",
+                badEvents.tagCount(), catastrophicEvents.tagCount(), goodEvents.tagCount()));
 
         // 通知所有玩家
         notifyPlayers();
@@ -214,33 +252,66 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
         int goodCount = 0;
 
         for (FutureEvent event : eventList) {
+            // 生成坏事件
             if (event.isBadEvent() && badCount < ConfigLoader.badEventLimit) {
                 double probability = ConfigLoader.badEventBaseProbability -
                         ConfigLoader.badEventMultipleProbability * badCount;
                 if (RandomUtil.percentageChance(probability * 100)) {
                     badEvents.appendTag(new NBTTagString(event.getEventName()));
+
+                    // 记录事件生成日志
+                    LogUtil.logEventGeneration(
+                            "坏事件",
+                            event.getEventName(),
+                            probability,
+                            badCount + 1,
+                            ConfigLoader.badEventLimit
+                    );
+
                     badCount++;
                 } else {
                     badCount = ConfigLoader.badEventLimit;
                 }
             }
 
+            // 生成灾难事件
             if (event.isCatastrophicEvent() && catastrophicCount < ConfigLoader.catastrophicEventLimit) {
                 double probability = ConfigLoader.catastrophicEventBaseProbability -
                         ConfigLoader.catastrophicEventMultipleProbability * catastrophicCount;
                 if (RandomUtil.percentageChance(probability * 100)) {
                     catastrophicEvents.appendTag(new NBTTagString(event.getEventName()));
+
+                    // 记录事件生成日志
+                    LogUtil.logEventGeneration(
+                            "灾难事件",
+                            event.getEventName(),
+                            probability,
+                            catastrophicCount + 1,
+                            ConfigLoader.catastrophicEventLimit
+                    );
+
                     catastrophicCount++;
                 } else {
                     catastrophicCount = ConfigLoader.catastrophicEventLimit;
                 }
             }
 
+            // 生成好事件
             if (event.isGoodEvent() && goodCount < ConfigLoader.goodEventLimit) {
                 double probability = ConfigLoader.goodEventBaseProbability -
                         ConfigLoader.goodEventMultipleProbability * goodCount;
                 if (RandomUtil.percentageChance(probability * 100)) {
                     goodEvents.appendTag(new NBTTagString(event.getEventName()));
+
+                    // 记录事件生成日志
+                    LogUtil.logEventGeneration(
+                            "好事件",
+                            event.getEventName(),
+                            probability,
+                            goodCount + 1,
+                            ConfigLoader.goodEventLimit
+                    );
+
                     goodCount++;
                 } else {
                     goodCount = ConfigLoader.goodEventLimit;
@@ -262,6 +333,8 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
             for (EntityPlayerMP player : playerList.getPlayers()) {
                 player.sendMessage(message);
             }
+
+            LogUtil.info("已向所有玩家发送事件更新通知");
         }
     }
 
@@ -333,6 +406,8 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
         if (!initialized && !Arrays.asList(ConfigLoader.disableEvent).contains(getEventName())) {
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
             initialized = true;
+
+            LogUtil.debugEvent("初始化", getEventName(), "事件已注册到事件总线");
         }
     }
 
@@ -340,8 +415,6 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
      * 是否为坏事件
      */
     public abstract boolean isBadEvent();
-
-    // ========== 静态方法 ==========
 
     /**
      * 是否为好事件
@@ -405,6 +478,13 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
             message.getStyle().setColor(TextFormatting.DARK_RED);
             entityLivingBase.sendMessage(message);
 
+            // 记录事件触发日志
+            LogUtil.logEventTrigger(
+                    getEventName(),
+                    entityLivingBase.getName(),
+                    "触发事件效果"
+            );
+
             // 设置冷却
             int cooldownSeconds = (int) (ConfigLoader.sendReminderSecond * cooldownMultiplier);
             cooldowns.put(getEventName(), cooldownSeconds);
@@ -441,12 +521,15 @@ public abstract class FutureEvent extends IForgeRegistryEntry.Impl<FutureEvent> 
 
         // 检查是否强制启用所有事件
         if (this.isBadEvent() && ConfigLoader.enableAllBadEvents) {
+            LogUtil.debugEvent("检查", getEventName(), "强制启用模式 - 坏事件");
             return true;
         }
         if (this.isCatastrophicEvent() && ConfigLoader.enableAllCatastrophicEvents) {
+            LogUtil.debugEvent("检查", getEventName(), "强制启用模式 - 灾难事件");
             return true;
         }
         if (this.isGoodEvent() && ConfigLoader.enableAllGoodEvents) {
+            LogUtil.debugEvent("检查", getEventName(), "强制启用模式 - 好事件");
             return true;
         }
 

@@ -11,6 +11,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import pers.roinflam.futurediary.client.ClientDigSpeedHandler;
+import pers.roinflam.futurediary.utils.LogUtil;
 
 import javax.annotation.Nullable;
 
@@ -79,7 +80,18 @@ public class MessageSyncDigSpeed implements IMessage {
         private void handleMessage(MessageSyncDigSpeed message) {
             EntityPlayer player = Minecraft.getMinecraft().player;
             if (player != null) {
+                // 记录网络接收日志
+                LogUtil.logNetworkReceive(message.speedMultiplier);
+
+                // 应用速度倍率
                 ClientDigSpeedHandler.setSpeedMultiplier(message.speedMultiplier);
+
+                // 记录详细日志
+                LogUtil.debugNetwork(
+                        "处理",
+                        "本地客户端",
+                        String.format("收到速度同步消息，应用倍率: %.3f", message.speedMultiplier)
+                );
             }
         }
     }

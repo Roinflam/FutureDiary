@@ -9,6 +9,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import pers.roinflam.futurediary.network.NetworkHandler;
 import pers.roinflam.futurediary.network.message.MessageSyncDigSpeed;
+import pers.roinflam.futurediary.utils.LogUtil;
 
 import javax.annotation.Nonnull;
 import java.util.Map;
@@ -77,6 +78,9 @@ public class DigSpeedManager {
         // 更新或添加速度修改
         modifiers.put(eventName, multiplier);
 
+        // 记录详细日志
+        LogUtil.logSpeedModifier(player.getName(), eventName, multiplier);
+
         // 同步到客户端
         syncToClient(player);
     }
@@ -97,6 +101,9 @@ public class DigSpeedManager {
 
         if (modifiers != null) {
             modifiers.remove(eventName);
+
+            // 记录详细日志
+            LogUtil.logSpeedRemoval(player.getName(), eventName);
 
             // 如果该玩家没有任何速度修改了，清理整个条目
             if (modifiers.isEmpty()) {
@@ -133,6 +140,18 @@ public class DigSpeedManager {
         float totalMultiplier = 1.0f;
         for (Float multiplier : modifiers.values()) {
             totalMultiplier *= multiplier;
+        }
+
+        // 记录最终速度计算日志
+        LogUtil.logFinalSpeed(player.getName(), totalMultiplier);
+
+        // 记录所有修改器详情
+        if (modifiers.size() > 0) {
+            StringBuilder details = new StringBuilder("激活的修改器: ");
+            for (Map.Entry<String, Float> entry : modifiers.entrySet()) {
+                details.append(String.format("%s(%.3f) ", entry.getKey(), entry.getValue()));
+            }
+            LogUtil.logSpeedModifiers(player.getName(), details.toString());
         }
 
         return totalMultiplier;
@@ -179,6 +198,9 @@ public class DigSpeedManager {
         UUID uuid = player.getUniqueID();
         playerSpeedModifiers.remove(uuid);
 
+        // 记录详细日志
+        LogUtil.debugSpeed("清除", player.getName(), "清除所有速度修改");
+
         // 同步到客户端
         syncToClient(player);
     }
@@ -191,6 +213,10 @@ public class DigSpeedManager {
     private static void syncToClient(@Nonnull EntityPlayer player) {
         if (player instanceof EntityPlayerMP) {
             float totalMultiplier = calculateTotalMultiplier(player);
+
+            // 记录网络发送日志
+            LogUtil.logNetworkSend(player.getName(), totalMultiplier);
+
             NetworkHandler.INSTANCE.sendTo(
                     new MessageSyncDigSpeed(totalMultiplier),
                     (EntityPlayerMP) player
@@ -205,6 +231,9 @@ public class DigSpeedManager {
     public static void onPlayerLogout(@Nonnull PlayerEvent.PlayerLoggedOutEvent event) {
         UUID uuid = event.player.getUniqueID();
         playerSpeedModifiers.remove(uuid);
+
+        // 记录详细日志
+        LogUtil.debugSpeed("清理", event.player.getName(), "玩家下线，清理速度数据");
     }
 
     /**

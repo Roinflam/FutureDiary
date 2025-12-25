@@ -17,11 +17,10 @@ import javax.annotation.Nonnull;
 
 /**
  * 未来日记模组主类
+ * 使用 useMetadata = true，所有元数据（版本号、名称等）从 mcmod.info 读取
  */
 @Mod(
         modid = Reference.MOD_ID,
-        name = Reference.NAME,
-        version = Reference.VERSION,
         useMetadata = true,
         guiFactory = "pers.roinflam.futurediary.gui.ConfigGuiFactory"
 )

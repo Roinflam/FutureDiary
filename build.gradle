@@ -14,7 +14,7 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
 
-version = '1.0.3'
+version = '1.1.0'
 group = 'pers.roinflam.futurediary' // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = 'FutureDiary-1.12.2'
 
@@ -121,17 +121,17 @@ sourceSets {
         output.resourcesDir = output.classesDir
     }
 }
-//
-//processResources {
-//    inputs.property "version", project.version
-//    inputs.property "mcversion", project.minecraft.version
-//
-//    from(sourceSets.main.resources.srcDir) {
-//        include 'mcmod.info'
-//        expand 'version': project.version, 'mcversion': project.minecraft.version
-//    }
-//
-//    from(sourceSets.main.resources.srcDir) {
-//        exclude 'mcmod.info'
-//    }
-//}
+
+// 处理资源文件，自动替换 mcmod.info 中的版本号
+processResources {
+    inputs.property "version", project.version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}

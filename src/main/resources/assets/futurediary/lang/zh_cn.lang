@@ -1,3 +1,4 @@
+# 事件名称和介绍
 event.futurediary.overwork=劳累过度
 event.futurediary.overwork.introducetion=在十分钟内，每挖掘一个方块，挖掘速度就降低1%%，最多降低75%%。
 event.futurediary.overwork.message=怎么感觉你有点累了？
@@ -96,7 +97,7 @@ event.futurediary.mania.introducetion=所有生物的攻击有5%%几率造成100
 event.futurediary.mania.message=当有序成为一种假说……
 event.futurediary.arrogant=目空一切
 event.futurediary.arrogant.introducetion=经常你会无法正常的看到任何生物。
-event.futurediary.arrogant.message=你的大脑开始“自然"地略过一些信息，这让你感到舒适。
+event.futurediary.arrogant.message=你的大脑开始"自然"地略过一些信息，这让你感到舒适。
 event.futurediary.cancer_intensifies=畸变加剧
 event.futurediary.cancer_intensifies.introducetion=其他生物造成的伤害提高100%%，受到的伤害降低50%%，攻击无视护甲，并且每10秒恢复10%%最大生命值。
 event.futurediary.cancer_intensifies.message=畸变程度加深，思维仍旧敏锐。
@@ -191,19 +192,61 @@ event.futurediary.happy_end=HAPPY END
 event.futurediary.happy_end.introducetion=你死亡时有50%%概率免疫死亡，并且恢复所有生命值。
 event.futurediary.happy_end.message=HAPPY END
 
+# 死亡消息
 death.attack.pain_sharing=%1$s因受到来自其他玩家传递的痛苦而死
 death.attack.pain_sharing.player=%1$s与%2$s在战斗中因传递痛苦而死
 death.attack.dead_end=%1$s未能改变未来死亡的命运
 death.attack.dead_end.player=%1$s与%2$s在战斗中因DEAD END时间已到而死亡
 
+# 系统消息
 message.futurediary.failUse=改变失败，冷却时间为 %d 分钟！
 message.futurediary.updateEvent=你的未来发生了改变。
 message.futurediary.nowEvent=你接下来的未来将会如此：
 message.futurediary.notEvent=你接下来的未来没有任何特殊事件哦
-message.futurediary.nameBad=坏事件「%d」
-message.futurediary.nameCatastrophic=灾难事件「%d」
-message.futurediary.nameGood=幸运事件「%d」
+message.futurediary.nameBad=坏事件「%s」
+message.futurediary.nameCatastrophic=灾难事件「%s」
+message.futurediary.nameGood=幸运事件「%s」
 
+# 命令帮助
+command.futurediary.help.title=§6===== 未来日记命令帮助 =====
+command.futurediary.help.show=§e/fd show §7- 显示当前激活的事件
+command.futurediary.help.update=§e/fd update §7- 强制更新事件
+command.futurediary.help.clear=§e/fd clear §7- 清空所有事件
+command.futurediary.help.list=§e/fd list §7- 显示所有可用事件
+command.futurediary.help.add=§e/fd add <事件名> §7- 手动添加指定事件
+command.futurediary.help.debug=§e/fd debug §7- 显示挖掘速度调试信息
+
+# 命令反馈
+command.futurediary.clear.success=§a已清空所有未来事件
+command.futurediary.add.usage=§c用法: /fd add <事件名>
+command.futurediary.add.notfound=§c错误: 找不到事件 '%s'
+command.futurediary.add.listhelp=§e使用 /fd list 查看所有可用事件
+command.futurediary.add.nodata=§c错误: 未来数据未初始化
+command.futurediary.add.unknowntype=§c错误: 未知的事件类型
+command.futurediary.add.exists=§e事件 '%s' 已经激活
+command.futurediary.add.success=§a成功添加事件: %s §7- §e%s
+
+# 调试信息
+command.futurediary.debug.playeronly=§c此命令只能由玩家执行
+command.futurediary.debug.title=§6===== 挖掘速度调试信息 =====
+command.futurediary.debug.currentspeed=§e当前挖掘速度: §a%s §7(倍率: %s)
+command.futurediary.debug.nomodifiers=§7当前没有任何速度修改
+command.futurediary.debug.modifiers=§6激活的速度修改:
+command.futurediary.debug.modifier=  §7- §e%s: %s%s §7(倍率: %s)
+command.futurediary.debug.legend=§6速度说明:
+command.futurediary.debug.legend.normal=  §7- §a100%% §7= 正常速度
+command.futurediary.debug.legend.slow=  §7- §c50%% §7= 降低50%%速度
+command.futurediary.debug.legend.fast=  §7- §a350%% §7= 提升250%%速度
+
+# 列表显示
+command.futurediary.list.title=§6===== 所有可用事件 =====
+command.futurediary.list.bad=§c【坏事件】
+command.futurediary.list.catastrophic=§4【灾难事件】
+command.futurediary.list.good=§a【好事件】
+command.futurediary.list.item=  §7- %s%s
+command.futurediary.list.total=§6总计: §e%s §6个事件
+
+# 旧版命令消息（兼容性保留）
 message.command.futurediary.show=/fd show  查询当前的未来
 message.command.futurediary.update=/fd update  刷新当前的未来事件
 message.command.futurediary.clear=/fd clear  清空当前的未来事件
@@ -213,8 +256,10 @@ message.command.futurediary.notFound=没有找到这个id的事件
 message.command.futurediary.exists=该事件已存在未来中
 message.command.futurediary.success=添加事件到未来成功！
 
+# 物品名称
 item.random_diary.name=无差别日记
 item.yuki_diary.name=雪辉日记
 
+# 物品提示
 item.random_diary.tooltip=没有由乃，创建怎么样的世界都没有意义。
 item.yuki_diary.tooltip=雪辉的未来，就是我的未来。

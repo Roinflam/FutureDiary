@@ -1,5 +1,3 @@
-// 文件：Commands.java
-// 路径：src/main/java/pers/roinflam/futurediary/command/Commands.java
 package pers.roinflam.futurediary.command;
 
 import net.minecraft.command.CommandBase;
@@ -10,7 +8,6 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import pers.roinflam.futurediary.data.FutureData;
@@ -36,7 +33,7 @@ import java.util.Map;
  * - clear: 清空所有事件
  * - list: 显示所有可用事件
  * - add <事件名>: 手动添加指定事件
- * - debug: 显示挖掘速度调试信息（可选）
+ * - debug: 显示挖掘速度调试信息
  */
 public class Commands extends CommandBase {
 
@@ -142,13 +139,13 @@ public class Commands extends CommandBase {
      * 显示帮助信息
      */
     private void sendHelp(@Nonnull ICommandSender sender) {
-        sender.sendMessage(new TextComponentString("§6===== 未来日记命令帮助 ====="));
-        sender.sendMessage(new TextComponentString("§e/fd show §7- 显示当前激活的事件"));
-        sender.sendMessage(new TextComponentString("§e/fd update §7- 强制更新事件"));
-        sender.sendMessage(new TextComponentString("§e/fd clear §7- 清空所有事件"));
-        sender.sendMessage(new TextComponentString("§e/fd list §7- 显示所有可用事件"));
-        sender.sendMessage(new TextComponentString("§e/fd add <事件名> §7- 手动添加指定事件"));
-        sender.sendMessage(new TextComponentString("§e/fd debug §7- 显示挖掘速度调试信息"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.help.title"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.help.show"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.help.update"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.help.clear"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.help.list"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.help.add"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.help.debug"));
     }
 
     /**
@@ -178,7 +175,7 @@ public class Commands extends CommandBase {
     private void executeClear(@Nonnull ICommandSender sender) {
         FutureEvent.updateEvent(true);
 
-        sender.sendMessage(new TextComponentString("§a已清空所有未来事件"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.clear.success"));
     }
 
     /**
@@ -186,7 +183,7 @@ public class Commands extends CommandBase {
      * 显示所有可用事件
      */
     private void executeList(@Nonnull ICommandSender sender) {
-        sender.sendMessage(new TextComponentString("§6===== 所有可用事件 ====="));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.list.title"));
 
         // 分类显示事件
         List<FutureEvent> badEvents = new ArrayList<>();
@@ -205,30 +202,49 @@ public class Commands extends CommandBase {
 
         // 显示坏事件
         if (!badEvents.isEmpty()) {
-            sender.sendMessage(new TextComponentString("§c【坏事件】"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.list.bad"));
             for (FutureEvent event : badEvents) {
-                sender.sendMessage(new TextComponentString("  §7- §c" + event.getEventName()));
+                TextComponentTranslation item = new TextComponentTranslation(
+                        "command.futurediary.list.item",
+                        "§c",
+                        event.getEventName()
+                );
+                sender.sendMessage(item);
             }
         }
 
         // 显示灾难事件
         if (!catastrophicEvents.isEmpty()) {
-            sender.sendMessage(new TextComponentString("§4【灾难事件】"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.list.catastrophic"));
             for (FutureEvent event : catastrophicEvents) {
-                sender.sendMessage(new TextComponentString("  §7- §4" + event.getEventName()));
+                TextComponentTranslation item = new TextComponentTranslation(
+                        "command.futurediary.list.item",
+                        "§4",
+                        event.getEventName()
+                );
+                sender.sendMessage(item);
             }
         }
 
         // 显示好事件
         if (!goodEvents.isEmpty()) {
-            sender.sendMessage(new TextComponentString("§a【好事件】"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.list.good"));
             for (FutureEvent event : goodEvents) {
-                sender.sendMessage(new TextComponentString("  §7- §a" + event.getEventName()));
+                TextComponentTranslation item = new TextComponentTranslation(
+                        "command.futurediary.list.item",
+                        "§a",
+                        event.getEventName()
+                );
+                sender.sendMessage(item);
             }
         }
 
-        sender.sendMessage(new TextComponentString("§6总计: §e" +
-                (badEvents.size() + catastrophicEvents.size() + goodEvents.size()) + " §6个事件"));
+        int totalCount = badEvents.size() + catastrophicEvents.size() + goodEvents.size();
+        TextComponentTranslation total = new TextComponentTranslation(
+                "command.futurediary.list.total",
+                String.valueOf(totalCount)
+        );
+        sender.sendMessage(total);
     }
 
     /**
@@ -237,7 +253,7 @@ public class Commands extends CommandBase {
      */
     private void executeAdd(@Nonnull ICommandSender sender, @Nonnull String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(new TextComponentString("§c用法: /fd add <事件名>"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.add.usage"));
             return;
         }
 
@@ -245,14 +261,15 @@ public class Commands extends CommandBase {
         FutureEvent event = FutureEventRegistry.getEventByName(eventName);
 
         if (event == null) {
-            sender.sendMessage(new TextComponentString("§c错误: 找不到事件 '" + eventName + "'"));
-            sender.sendMessage(new TextComponentString("§e使用 /fd list 查看所有可用事件"));
+            TextComponentTranslation notFound = new TextComponentTranslation("command.futurediary.add.notfound", eventName);
+            sender.sendMessage(notFound);
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.add.listhelp"));
             return;
         }
 
         FutureData futureData = FutureEvent.getFutureData();
         if (futureData == null) {
-            sender.sendMessage(new TextComponentString("§c错误: 未来数据未初始化"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.add.nodata"));
             return;
         }
 
@@ -270,14 +287,15 @@ public class Commands extends CommandBase {
             targetList = futureData.getGoodEvents();
             eventType = "§a好事件";
         } else {
-            sender.sendMessage(new TextComponentString("§c错误: 未知的事件类型"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.add.unknowntype"));
             return;
         }
 
         // 检查是否已存在
         for (int i = 0; i < targetList.tagCount(); i++) {
             if (targetList.getStringTagAt(i).equals(eventName)) {
-                sender.sendMessage(new TextComponentString("§e事件 '" + eventName + "' 已经激活"));
+                TextComponentTranslation exists = new TextComponentTranslation("command.futurediary.add.exists", eventName);
+                sender.sendMessage(exists);
                 return;
             }
         }
@@ -295,7 +313,12 @@ public class Commands extends CommandBase {
 
         futureData.saveFutureData();
 
-        sender.sendMessage(new TextComponentString("§a成功添加事件: " + eventType + " §7- §e" + eventName));
+        TextComponentTranslation success = new TextComponentTranslation(
+                "command.futurediary.add.success",
+                eventType,
+                eventName
+        );
+        sender.sendMessage(success);
     }
 
     /**
@@ -304,44 +327,55 @@ public class Commands extends CommandBase {
      */
     private void executeDebug(@Nonnull ICommandSender sender) {
         if (!(sender instanceof EntityPlayer)) {
-            sender.sendMessage(new TextComponentString("§c此命令只能由玩家执行"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.playeronly"));
             return;
         }
 
         EntityPlayer player = (EntityPlayer) sender;
 
-        sender.sendMessage(new TextComponentString("§6===== 挖掘速度调试信息 ====="));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.title"));
 
         // 显示当前总速度倍率
         float totalMultiplier = DigSpeedManager.calculateTotalMultiplier(player);
         String speedPercent = String.format("%.2f%%", totalMultiplier * 100);
-        sender.sendMessage(new TextComponentString("§e当前挖掘速度: §a" + speedPercent +
-                " §7(倍率: " + String.format("%.3f", totalMultiplier) + ")"));
+        String multiplierStr = String.format("%.3f", totalMultiplier);
+
+        TextComponentTranslation currentSpeed = new TextComponentTranslation(
+                "command.futurediary.debug.currentspeed",
+                speedPercent,
+                multiplierStr
+        );
+        sender.sendMessage(currentSpeed);
 
         // 显示所有激活的速度修改
         Map<String, Float> modifiers = DigSpeedManager.getAllModifiers().get(player.getUniqueID());
 
         if (modifiers == null || modifiers.isEmpty()) {
-            sender.sendMessage(new TextComponentString("§7当前没有任何速度修改"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.nomodifiers"));
         } else {
-            sender.sendMessage(new TextComponentString("§6激活的速度修改:"));
+            sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.modifiers"));
             for (Map.Entry<String, Float> entry : modifiers.entrySet()) {
                 String eventName = entry.getKey();
                 float multiplier = entry.getValue();
                 String color = multiplier < 1.0f ? "§c" : "§a";
                 String percent = String.format("%.2f%%", multiplier * 100);
+                String multStr = String.format("%.3f", multiplier);
 
-                sender.sendMessage(new TextComponentString(
-                        "  §7- §e" + eventName + ": " + color + percent +
-                                " §7(倍率: " + String.format("%.3f", multiplier) + ")"
-                ));
+                TextComponentTranslation modifier = new TextComponentTranslation(
+                        "command.futurediary.debug.modifier",
+                        eventName,
+                        color,
+                        percent,
+                        multStr
+                );
+                sender.sendMessage(modifier);
             }
         }
 
         // 显示速度影响说明
-        sender.sendMessage(new TextComponentString("§6速度说明:"));
-        sender.sendMessage(new TextComponentString("  §7- §a100% §7= 正常速度"));
-        sender.sendMessage(new TextComponentString("  §7- §c50% §7= 降低50%速度"));
-        sender.sendMessage(new TextComponentString("  §7- §a350% §7= 提升250%速度"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.legend"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.legend.normal"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.legend.slow"));
+        sender.sendMessage(new TextComponentTranslation("command.futurediary.debug.legend.fast"));
     }
 }
